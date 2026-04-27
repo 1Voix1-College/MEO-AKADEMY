@@ -84,6 +84,9 @@ class ExpenseBook:
     def clear(self) -> None:
         self.expenses.clear()
 
+    def remove(self, expense: Expense) -> None:
+        self.expenses.remove(expense)
+
     def categories(self) -> list[str]:
         return sorted({expense.category for expense in self.expenses}, key=str.casefold)
 

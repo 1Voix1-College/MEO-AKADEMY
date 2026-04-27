@@ -58,6 +58,14 @@ class ExpenseBookTests(unittest.TestCase):
 
         self.assertEqual(total, 100)
 
+    def test_remove_expense(self):
+        expense = self.book.expenses[0]
+
+        self.book.remove(expense)
+
+        self.assertEqual(len(self.book.expenses), 2)
+        self.assertNotIn(expense, self.book.expenses)
+
     def test_json_round_trip(self):
         path = Path(f"test-expenses-{uuid.uuid4().hex}.json")
         try:

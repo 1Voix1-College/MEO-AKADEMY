@@ -121,7 +121,7 @@ class ExpenseTrackerApp(tk.Tk):
 
         actions = ttk.Frame(self, padding=(12, 6, 12, 12))
         actions.grid(row=2, column=0, sticky="ew")
-        actions.columnconfigure(3, weight=1)
+        actions.columnconfigure(4, weight=1)
 
         ttk.Button(actions, text="Сохранить JSON", command=self._save_json).grid(
             row=0, column=0, padx=(0, 8)
@@ -129,10 +129,13 @@ class ExpenseTrackerApp(tk.Tk):
         ttk.Button(actions, text="Загрузить JSON", command=self._load_json).grid(
             row=0, column=1, padx=(0, 8)
         )
-        ttk.Button(actions, text="Очистить", command=self._clear_expenses).grid(
+        ttk.Button(actions, text="Удалить выбранное", command=self._delete_selected_expense).grid(
             row=0, column=2, padx=(0, 8)
         )
-        ttk.Label(actions, textvariable=self.status_var).grid(row=0, column=3, sticky="e")
+        ttk.Button(actions, text="Очистить", command=self._clear_expenses).grid(
+            row=0, column=3, padx=(0, 8)
+        )
+        ttk.Label(actions, textvariable=self.status_var).grid(row=0, column=4, sticky="e")
 
         self.bind("<Return>", lambda _event: self._add_expense())
 
@@ -248,6 +251,19 @@ class ExpenseTrackerApp(tk.Tk):
         self._refresh_categories()
         self._refresh_table()
         self.status_var.set(f"Загружено из {Path(path).name}")
+
+    def _delete_selected_expense(self) -> None:
+        selected = self.table.selection()
+        if not selected:
+            messagebox.showinfo("Удаление", "Сначала выберите запись в таблице")
+            return
+
+        index = self.table.index(selected[0])
+        expense = self.filtered_expenses[index]
+        self.book.remove(expense)
+        self._refresh_categories()
+        self._refresh_table()
+        self.status_var.set("Запись удалена")
 
     def _clear_expenses(self) -> None:
         if not self.book.expenses:
